@@ -1,79 +1,99 @@
 /* =================================================
-   PROFILE PAGE 4
-
-
-   IMPORTANT:
-
-   DO NOT MODIFY PROFILE HEADER HERE.
-
-
-   The following elements are controlled by:
-
-   CSS/PROFILE/PROFILE/profile.css
-
-
-   Header:
-
-   #U9-profile-modal-header
-
-   #U9-profile-modal-close
-
-   #U9-profile-modal-title
-
-   #U9-profile-modal-icon
-
-
-   This file only controls:
-
-   #U9-profile-page4
-
-   #U9-profile-page4-content
-
-   Page 4 own elements.
-
-
+   U9 PROFILE PAGE 4 - SECURITY
+   Only controls Page 4 content and its subpages.
 ================================================= */
-
-
-/* =================================================
-   PROFILE PAGE 4 WINDOW
-================================================= */
-
 #U9-profile-page4 {
-
   width: 100%;
-
   min-height: 100%;
-
   display: none;
-
 }
 
-
-/* =================================================
-   PROFILE PAGE 4 CONTENT
-================================================= */
-
 #U9-profile-page4-content {
-
   width: 100%;
-
   min-height: 300px;
-
-  background: pink;
-
+  background: transparent;
   border-radius: 12px;
+  display: block;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  padding: 0;
+  box-sizing: border-box;
+}
 
+.u9-security-list {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.u9-security-row {
+  min-height: 66px;
+  width: 100%;
   display: flex;
-
   align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+}
 
-  justify-content: center;
+.u9-security-row + .u9-security-row {
+  border-top: 1px solid rgba(127, 127, 127, 0.24);
+}
 
-  color: white;
+.u9-security-svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  object-fit: contain;
+}
 
-  font-size: 24px;
-
+.u9-security-label {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.3;
+}
 
+.u9-security-status {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.u9-security-status.is-verified {
+  color: #19a765;
+}
+.u9-security-status.is-unverified {
+  color: #999;
+}
+
+.u9-security-verify-button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 12px;
+  background: #20a66a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.u9-security-verify-button:active {
+  transform: scale(0.98);
+}
+.u9-security-blank-page {
+  min-height: 300px;
+  width: 100%;
+}
+.u9-security-loading,
+.u9-security-error {
+  padding: 16px 14px;
+  font-size: 14px;
+  color: #888;
+}
+@media (max-width: 380px) {
+  .u9-security-row { gap: 9px; padding-inline: 10px; }
+  .u9-security-verify-button { padding: 8px 9px; }
 }
