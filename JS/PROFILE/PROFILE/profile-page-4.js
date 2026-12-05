@@ -24,6 +24,7 @@
   const headerCloseIcon = document.getElementById("U9-profile-modal-close-icon");
 
   const backIconPath = "SSVG/account/back.svg";
+  const kycTemplate = document.getElementById("U9-kyc-page-template");
 
   if (!page || !content) return;
 
@@ -229,12 +230,20 @@
 
     setHeader(title, true);
 
-    content.innerHTML = `
-      <div
-        class="u9-security-blank-page"
-        aria-label="${title}"
-      ></div>
-    `;
+    if (which === "kyc" && kycTemplate) {
+      content.innerHTML = kycTemplate.innerHTML;
+      if (window.U9KycApplication &&
+          typeof window.U9KycApplication.initialize === "function") {
+        window.U9KycApplication.initialize();
+      }
+    } else {
+      content.innerHTML = `
+        <div
+          class="u9-security-blank-page"
+          aria-label="${title}"
+        ></div>
+      `;
+    }
   }
 
   // -------------------------------------------------
@@ -321,6 +330,17 @@
       });
     });
   }
+
+  window.U9Security = {
+    openKycSubpage: function () {
+      if (!isSecurityPageVisible()) {
+        const securityButton = document.getElementById("U9-profile-button-4");
+        if (securityButton) securityButton.click();
+      }
+      renderBlankSubpage("kyc");
+      return true;
+    }
+  };
 
   // -------------------------------------------------
   // USER STORE SUBSCRIPTION
