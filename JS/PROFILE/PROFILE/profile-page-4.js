@@ -62,16 +62,29 @@
       // Deposit and Withdrawal modules. This avoids a separate /api/me
       // request with potentially different auth handling.
       const userStore = window.U9User;
-      if (!userStore || typeof userStore.isLoggedIn !== "function" || !userStore.isLoggedIn()) {
-        throw new Error("U9 user is not authenticated");
+      if (!userStore) {
+        throw new Error("U9User is not available yet");
       }
 
+      // header.js initializes U9User asynchronously. Do not reject the
+      // page merely because its first authentication check is still running.
+      // Calling refresh() runs the project's canonical /me session check.
       let user = null;
       if (typeof userStore.refresh === "function") {
         user = await userStore.refresh();
       }
+
+      // If refresh did not return a user, accept the current authenticated
+      // store value (for example, when another module already loaded it).
       if (!user && typeof userStore.get === "function") {
-        user = userStore.get();
+        const state = typeof userStore.getState === "function"
+          ? userStore.getState()
+          : null;
+        const storedUser = userStore.get();
+        if (storedUser && typeof storedUser === "object" &&
+            (!state || state === "AUTHENTICATED")) {
+          user = storedUser;
+        }
       }
       if (!user || typeof user !== "object") {
         throw new Error("Authenticated user data is unavailable");
@@ -139,7 +152,7 @@
     renderSecurity(user);
   }
 
-  // Load once initially; page navigation also refreshes status from /api/me.
+  // Load once initially. U9User.refresh() resolves the async session state.
   renderSecurityFromApi();
   document.addEventListener("click", function (event) {
     const button = event.target.closest("#U9-profile-button-4");
