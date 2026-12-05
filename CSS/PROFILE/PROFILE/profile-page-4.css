@@ -97,3 +97,287 @@
   .u9-security-row { gap: 9px; padding-inline: 10px; }
   .u9-security-verify-button { padding: 8px 9px; }
 }
+
+
+/* KYC verification form styles (Security subpage) */
+/* =================================================
+   KYC SUBPAGE — SECURITY / PROFILE PAGE 4
+================================================= */
+
+#U9-profile-page4 .u9-security-kyc-root {
+  width: 100%;
+  min-height: 100%;
+  padding: 20px 16px 40px;
+  box-sizing: border-box;
+  background: #f4f6f9;
+  color: #222;
+}
+
+#U9-kyc-application {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.U9-kyc-card {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #e7eaf0;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(25, 42, 70, 0.04);
+}
+
+.U9-kyc-status-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+
+#U9-kyc-status-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+
+#U9-kyc-status-dot.pending { background: #e6a23c; }
+#U9-kyc-status-dot.approved { background: #16a36a; }
+#U9-kyc-status-dot.rejected { background: #dc4b4b; }
+
+#U9-kyc-status-description,
+#U9-kyc-review-note {
+  margin: 10px 0 0;
+  color: #687386;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#U9-kyc-review-note {
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #a33b3b;
+}
+
+.U9-kyc-intro {
+  margin-bottom: 20px;
+}
+
+.U9-kyc-intro h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 650;
+  color: #202938;
+}
+
+.U9-kyc-intro p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+#U9-kyc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.U9-kyc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.U9-kyc-field b,
+.U9-kyc-upload-title b {
+  color: #dc4545;
+}
+
+.U9-kyc-field input,
+.U9-kyc-field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid #d8dee8;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: #202938;
+  font: inherit;
+  font-weight: 400;
+}
+
+.U9-kyc-field input:focus,
+.U9-kyc-field select:focus {
+  border-color: #4385e8;
+  box-shadow: 0 0 0 3px rgba(67, 133, 232, 0.12);
+}
+
+.U9-kyc-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.U9-kyc-upload-card {
+  min-width: 0;
+  min-height: 240px;
+  padding: 14px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  border: 1px dashed #cbd4e1;
+  border-radius: 12px;
+  background: #fbfcfe;
+  cursor: pointer;
+}
+
+.U9-kyc-upload-card:hover {
+  border-color: #4385e8;
+  background: #f7faff;
+}
+
+.U9-kyc-upload-title {
+  color: #293548;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.U9-kyc-upload-hint {
+  min-height: 36px;
+  color: #7a8494;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.U9-kyc-upload-preview {
+  width: 100%;
+  height: 125px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #eef2f7;
+}
+
+.U9-kyc-upload-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.U9-kyc-upload-placeholder {
+  color: #9aa5b5;
+  font-size: 34px;
+  font-weight: 300;
+}
+
+.U9-kyc-upload-action {
+  width: 100%;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 7px;
+  background: #eaf1ff;
+  color: #2762c9;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.U9-kyc-upload-card input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.U9-kyc-file-name {
+  width: 100%;
+  color: #8791a0;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.U9-kyc-privacy-note {
+  margin: 0;
+  color: #778293;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#U9-kyc-form-message {
+  min-height: 18px;
+  margin: 0;
+  color: #687386;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#U9-kyc-form-message.error { color: #d13e3e; }
+#U9-kyc-form-message.success { color: #16865a; }
+
+#U9-kyc-submit {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #2762ea;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+#U9-kyc-submit:hover { opacity: 0.9; }
+#U9-kyc-submit:active { transform: scale(0.985); }
+#U9-kyc-submit:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+@media (max-width: 560px) {
+  #U9-profile-page4 .u9-security-kyc-root {
+    padding: 14px 10px 30px;
+  }
+
+  .U9-kyc-card {
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .U9-kyc-upload-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .U9-kyc-upload-card {
+    min-height: 220px;
+  }
+
+  .U9-kyc-upload-preview {
+    height: 150px;
+  }
+}
