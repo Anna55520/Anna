@@ -1,11 +1,15 @@
 
 /* =================================================
    U9 PROFILE PAGE 4 - SECURITY
-   Uses existing U9User authentication store.
-   Checks:
+
+   KYC:
    - user.kyc
+
+   EMAIL:
+   - user.email
    - user.email_verified
 
+   Uses existing U9User authentication store.
    No additional API request.
    No session refresh.
 ================================================= */
@@ -14,6 +18,7 @@
 
   const page = document.getElementById("U9-profile-page4");
   const content = document.getElementById("U9-profile-page4-content");
+
   const headerTitle = document.getElementById("U9-profile-modal-title");
   const headerClose = document.getElementById("U9-profile-modal-close");
   const headerCloseIcon = document.getElementById("U9-profile-modal-close-icon");
@@ -25,7 +30,6 @@
   let subpage = null;
   let cachedUser = null;
   let unsubscribe = null;
-  let initialized = false;
 
   // -------------------------------------------------
   // PAGE VISIBILITY
@@ -60,73 +64,40 @@
   }
 
   // -------------------------------------------------
-  // SUBPAGES
+  // ESCAPE HTML
   // -------------------------------------------------
 
-  function renderBlankSubpage(which) {
-    subpage = which;
-
-    const title =
-      which === "kyc"
-        ? "KYC Verification"
-        : "Email Verification";
-
-    setHeader(title, true);
-
-    content.innerHTML =
-      '<div class="u9-security-blank-page" aria-label="' +
-      title +
-      '"></div>';
-  }
-
-  function returnToSecurity() {
-    subpage = null;
-    setHeader("Security", false);
-
-    renderSecurity(cachedUser);
-  }
-
-  // -------------------------------------------------
-  // BACK BUTTON
-  // -------------------------------------------------
-
-  if (headerClose) {
-    headerClose.addEventListener(
-      "click",
-      function (event) {
-        if (subpage && isSecurityPageVisible()) {
-          event.preventDefault();
-          event.stopPropagation();
-          event.stopImmediatePropagation();
-
-          returnToSecurity();
-        }
-      },
-      true
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(
+      /[&<>"']/g,
+      function (char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char];
+      }
     );
   }
 
   // -------------------------------------------------
-  // USER DATA
+  // GET CURRENT USER
   // -------------------------------------------------
 
   function getCurrentUser() {
     const userStore = window.U9User;
 
-    if (!userStore) {
+    if (!userStore || typeof userStore.get !== "function") {
       return null;
     }
 
-    // Read existing authenticated user data.
-    if (typeof userStore.get === "function") {
-      const user = userStore.get();
+    const user = userStore.get();
 
-      if (user && typeof user === "object") {
-        return user;
-      }
-    }
-
-    return null;
+    return user && typeof user === "object"
+      ? user
+      : null;
   }
 
   // -------------------------------------------------
@@ -189,33 +160,115 @@
   }
 
   // -------------------------------------------------
-  // SECURITY ROW
+  // STATUS / VERIFY BUTTON
   // -------------------------------------------------
 
-  function rowMarkup(kind, label, verified) {
-    const status = verified
-      ? `
+  function statusMarkup(kind, verified) {
+    if (verified) {
+      return `
         <span class="u9-security-status is-verified">
           Verified
         </span>
-      `
-      : `
-        <button
-          type="button"
-          class="u9-security-verify-button"
-          data-security-verify="${kind}"
-        >
-          Verify Now
-        </button>
       `;
+    }
 
     return `
+      <button
+        type="button"
+        class="u9-security-verify-button"
+        data-security-verify="${kind}"
+      >
+        Verify Now
+      </button>
+    `;
+  }
+
+  // -------------------------------------------------
+  // SECURITY ROWS
+  // -------------------------------------------------
+
+  function kycRowMarkup(verified) {
+    return `
       <div class="u9-security-row">
-        ${svgIcon(kind)}
-        <span class="u9-security-label">${label}</span>
-        ${status}
+        ${svgIcon("kyc")}
+
+        <span class="u9-security-label">
+          KYC
+        </span>
+
+        ${statusMarkup("kyc", verified)}
       </div>
     `;
+  }
+
+  function emailRowMarkup(email, verified) {
+    return `
+      <div class="u9-security-row">
+        ${svgIcon("email")}
+
+        <span class="u9-security-label u9-security-email">
+          ${escapeHtml(email)}
+        </span>
+
+        ${statusMarkup("email", verified)}
+      </div>
+    `;
+  }
+
+  // -------------------------------------------------
+  // BLANK VERIFICATION PAGES
+  // -------------------------------------------------
+
+  function renderBlankSubpage(which) {
+    subpage = which;
+
+    const title =
+      which === "kyc"
+        ? "KYC Verification"
+        : "Email Verification";
+
+    setHeader(title, true);
+
+    content.innerHTML = `
+      <div
+        class="u9-security-blank-page"
+        aria-label="${title}"
+      ></div>
+    `;
+  }
+
+  // -------------------------------------------------
+  // RETURN TO SECURITY
+  // -------------------------------------------------
+
+  function returnToSecurity() {
+    subpage = null;
+
+    setHeader("Security", false);
+
+    const user = getCurrentUser() || cachedUser;
+
+    renderSecurity(user);
+  }
+
+  // -------------------------------------------------
+  // HEADER BACK BUTTON
+  // -------------------------------------------------
+
+  if (headerClose) {
+    headerClose.addEventListener(
+      "click",
+      function (event) {
+        if (subpage && isSecurityPageVisible()) {
+          event.preventDefault();
+          event.stopPropagation();
+          event.stopImmediatePropagation();
+
+          returnToSecurity();
+        }
+      },
+      true
+    );
   }
 
   // -------------------------------------------------
@@ -241,14 +294,19 @@
 
     const kycVerified = user.kyc === true;
     const emailVerified = user.email_verified === true;
+    const email = user.email || "";
 
     content.innerHTML = `
       <div class="u9-security-list">
-        ${rowMarkup("kyc", "KYC", kycVerified)}
-        ${rowMarkup("email", "Email", emailVerified)}
+
+        ${kycRowMarkup(kycVerified)}
+
+        ${emailRowMarkup(email, emailVerified)}
+
       </div>
     `;
 
+    // Verify buttons
     content.querySelectorAll(
       "[data-security-verify]"
     ).forEach(function (button) {
@@ -265,7 +323,7 @@
   }
 
   // -------------------------------------------------
-  // INITIALIZE USER STORE LISTENER
+  // USER STORE SUBSCRIPTION
   // -------------------------------------------------
 
   function handleUserUpdate(user, state) {
@@ -280,11 +338,11 @@
     }
   }
 
+  // -------------------------------------------------
+  // INITIALIZE
+  // -------------------------------------------------
+
   function initializeSecurity() {
-    if (initialized) return;
-
-    initialized = true;
-
     const userStore = window.U9User;
 
     if (!userStore) {
@@ -296,8 +354,11 @@
       return;
     }
 
-    // Subscribe to the existing U9 authentication store.
-    if (typeof userStore.subscribe === "function") {
+    // Listen for existing authentication updates.
+    if (
+      typeof userStore.subscribe === "function" &&
+      !unsubscribe
+    ) {
       const result = userStore.subscribe(handleUserUpdate);
 
       if (typeof result === "function") {
@@ -305,12 +366,12 @@
       }
     }
 
-    // Read current user without refreshing the session.
-    const currentUser = getCurrentUser();
+    // Read current user without refreshing session.
+    const user = getCurrentUser();
 
-    if (currentUser) {
-      cachedUser = currentUser;
-      renderSecurity(currentUser);
+    if (user) {
+      cachedUser = user;
+      renderSecurity(user);
     } else {
       content.innerHTML = `
         <div class="u9-security-loading">
@@ -321,7 +382,7 @@
   }
 
   // -------------------------------------------------
-  // OPEN SECURITY PAGE
+  // OPEN SECURITY BUTTON
   // -------------------------------------------------
 
   document.addEventListener("click", function (event) {
@@ -333,7 +394,7 @@
 
     subpage = null;
 
-    const user = getCurrentUser();
+    const user = getCurrentUser() || cachedUser;
 
     if (user) {
       cachedUser = user;
