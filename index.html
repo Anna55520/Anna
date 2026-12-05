@@ -2231,6 +2231,112 @@ content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable
         </div>
 
 
+        <!-- KYC subpage template used by Security / Page 4 -->
+        <template id="U9-kyc-page-template">
+          <div class="u9-security-kyc-root">
+            <section id="U9-kyc-application">
+
+              <div id="U9-kyc-status-card" class="U9-kyc-card" aria-live="polite">
+                <div class="U9-kyc-status-heading">
+                  <span id="U9-kyc-status-dot" aria-hidden="true"></span>
+                  <strong id="U9-kyc-status-title">Checking verification status...</strong>
+                </div>
+                <p id="U9-kyc-status-description">Please wait while we retrieve your latest application.</p>
+                <p id="U9-kyc-review-note" hidden></p>
+              </div>
+
+              <div id="U9-kyc-form-wrap" class="U9-kyc-card" hidden>
+                <div class="U9-kyc-intro">
+                  <h2>KYC Verification</h2>
+                  <p>Enter your legal details exactly as shown on your identity document, then upload clear photos.</p>
+                </div>
+
+                <form id="U9-kyc-form" novalidate>
+
+                  <label class="U9-kyc-field">
+                    <span>Document type <b>*</b></span>
+                    <select id="U9-kyc-document-type" name="document_type" required>
+                      <option value="id_card">National ID card</option>
+                      <option value="passport">Passport</option>
+                    </select>
+                  </label>
+
+                  <label class="U9-kyc-field">
+                    <span>Full legal name <b>*</b></span>
+                    <input id="U9-kyc-full-name" name="full_name" type="text" maxlength="150" autocomplete="name" placeholder="Enter your full name as shown on the document" required>
+                  </label>
+
+                  <label class="U9-kyc-field">
+                    <span>Date of birth <b>*</b></span>
+                    <input id="U9-kyc-date-of-birth" name="date_of_birth" type="date" required>
+                  </label>
+
+                  <label class="U9-kyc-field">
+                    <span>Nationality</span>
+                    <input id="U9-kyc-nationality" name="nationality" type="text" maxlength="100" autocomplete="country-name" placeholder="Enter your nationality (optional)">
+                  </label>
+
+                  <div class="U9-kyc-upload-grid">
+
+                    <label class="U9-kyc-upload-card" for="U9-kyc-document-front">
+                      <span class="U9-kyc-upload-title" id="U9-kyc-front-title">ID card — front <b>*</b></span>
+                      <span class="U9-kyc-upload-hint" id="U9-kyc-front-hint">Upload the front side of your ID card.</span>
+                      <span class="U9-kyc-upload-preview" id="U9-kyc-front-preview">
+                        <span class="U9-kyc-upload-placeholder">＋</span>
+                      </span>
+                      <span class="U9-kyc-upload-action">Choose image</span>
+                      <input id="U9-kyc-document-front" name="document_front" type="file" accept="image/jpeg,image/png,image/webp" required>
+                      <span class="U9-kyc-file-name" id="U9-kyc-front-name">JPG, PNG or WebP · Max 5 MB</span>
+                    </label>
+
+                    <label class="U9-kyc-upload-card" id="U9-kyc-back-card" for="U9-kyc-document-back">
+                      <span class="U9-kyc-upload-title">ID card — back <b>*</b></span>
+                      <span class="U9-kyc-upload-hint">Upload the back side of your ID card.</span>
+                      <span class="U9-kyc-upload-preview" id="U9-kyc-back-preview">
+                        <span class="U9-kyc-upload-placeholder">＋</span>
+                      </span>
+                      <span class="U9-kyc-upload-action">Choose image</span>
+                      <input id="U9-kyc-document-back" name="document_back" type="file" accept="image/jpeg,image/png,image/webp" required>
+                      <span class="U9-kyc-file-name" id="U9-kyc-back-name">JPG, PNG or WebP · Max 5 MB</span>
+                    </label>
+
+                    <label class="U9-kyc-upload-card" for="U9-kyc-selfie">
+                      <span class="U9-kyc-upload-title">Your selfie <b>*</b></span>
+                      <span class="U9-kyc-upload-hint">Take a clear photo of your face.</span>
+                      <span class="U9-kyc-upload-preview" id="U9-kyc-selfie-preview">
+                        <span class="U9-kyc-upload-placeholder">＋</span>
+                      </span>
+                      <span class="U9-kyc-upload-action">Choose image</span>
+                      <input id="U9-kyc-selfie" name="selfie" type="file" accept="image/jpeg,image/png,image/webp" required>
+                      <span class="U9-kyc-file-name" id="U9-kyc-selfie-name">JPG, PNG or WebP · Max 5 MB</span>
+                    </label>
+
+                    <label class="U9-kyc-upload-card" for="U9-kyc-holding-document">
+                      <span class="U9-kyc-upload-title">Holding your document <b>*</b></span>
+                      <span class="U9-kyc-upload-hint">Take a selfie while holding the same identity document beside your face.</span>
+                      <span class="U9-kyc-upload-preview" id="U9-kyc-holding-preview">
+                        <span class="U9-kyc-upload-placeholder">＋</span>
+                      </span>
+                      <span class="U9-kyc-upload-action">Choose image</span>
+                      <input id="U9-kyc-holding-document" name="holding_document" type="file" accept="image/jpeg,image/png,image/webp" required>
+                      <span class="U9-kyc-file-name" id="U9-kyc-holding-name">JPG, PNG or WebP · Max 5 MB</span>
+                    </label>
+
+                  </div>
+
+                  <p class="U9-kyc-privacy-note">Please make sure all document details are readable and the photos are genuine and unedited. Your application will be reviewed manually.</p>
+
+                  <p id="U9-kyc-form-message" role="status" aria-live="polite"></p>
+
+                  <button id="U9-kyc-submit" type="submit">Submit KYC Application</button>
+
+                </form>
+              </div>
+
+            </section>
+          </div>
+        </template>
+
         <!-- =================================
             PROFILE PAGE 4
         ================================= -->
@@ -2251,7 +2357,9 @@ content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable
         <div id="U9-profile-page5">
 
           <div id="U9-profile-page5-content">
-            <!-- Page 5 content -->
+
+            <!-- Page 5 content remains independent of KYC. -->
+
           </div>
 
         </div>
@@ -3731,7 +3839,7 @@ content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable
 
   <script src="JS/PROFILE/PROFILE/profile-page-4.js"></script>
 
-  <script src="JS/PROFILE/PROFILE/profile-page-5.js"></script>
+  <script src="JS/PROFILE/PROFILE/profile-kyc.js"></script>
 
   <script src="JS/PROFILE/PROFILE/profile-history.js"></script>
 
