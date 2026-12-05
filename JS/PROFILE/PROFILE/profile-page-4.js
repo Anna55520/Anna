@@ -54,42 +54,29 @@
     }, true);
   }
 
+  function getUserObject(payload) {
+    return payload?.user || payload?.data?.user || payload?.data || payload;
+  }
+
   async function loadUser() {
     if (loading) return cachedUser;
     loading = true;
     try {
-      // Use the same authenticated user store as the existing Profile,
-      // Deposit and Withdrawal modules. This avoids a separate /api/me
-      // request with potentially different auth handling.
-      const userStore = window.U9User;
-      if (!userStore || typeof userStore.isLoggedIn !== "function" || !userStore.isLoggedIn()) {
-        throw new Error("U9 user is not authenticated");
-      }
-
-      let user = null;
-      if (typeof userStore.refresh === "function") {
-        user = await userStore.refresh();
-      }
-      if (!user && typeof userStore.get === "function") {
-        user = userStore.get();
-      }
-      if (!user || typeof user !== "object") {
-        throw new Error("Authenticated user data is unavailable");
-      }
-
-      cachedUser = user;
+      const headers = typeof window.u9ProfileAuthHeaders === "function"
+        ? window.u9ProfileAuthHeaders()
+        : (window.U9ProfileAuthHeaders || {});
+      const response = await fetch("/api/me", {
+        method: "GET",
+        headers: headers || {},
+        credentials: "omit",
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("Profile information request failed (" + response.status + ")");
+      const data = await response.json();
+      cachedUser = getUserObject(data);
       return cachedUser;
     } catch (error) {
       console.error("Security page: unable to load user status", error);
-      // Keep the last authenticated user data if a refresh temporarily fails.
-      if (cachedUser) return cachedUser;
-      if (window.U9User && typeof window.U9User.get === "function") {
-        const currentUser = window.U9User.get();
-        if (currentUser && typeof currentUser === "object") {
-          cachedUser = currentUser;
-          return cachedUser;
-        }
-      }
       return null;
     } finally {
       loading = false;
