@@ -217,7 +217,248 @@
   }
 
   // -------------------------------------------------
-  // BLANK VERIFICATION PAGES
+  // EMAIL VERIFICATION API
+  // -------------------------------------------------
+
+  const emailApiUrl = "/api/email-api";
+  let emailRequestBusy = false;
+  let emailVerifyBusy = false;
+
+  function getAuthHeaders() {
+    const headers = {
+      "Content-Type": "application/json"
+    };
+
+    try {
+      const token = localStorage.getItem("u9_token");
+      if (token) {
+        headers.Authorization = "Bearer " + token;
+      }
+    } catch (error) {
+      console.warn("U9 Email: Unable to read session token.", error);
+    }
+
+    return headers;
+  }
+
+  async function callEmailApi(payload) {
+    const response = await fetch(emailApiUrl, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      credentials: "include",
+      cache: "no-store",
+      body: JSON.stringify(payload)
+    });
+
+    let result = {};
+    try {
+      result = await response.json();
+    } catch (error) {
+      result = {};
+    }
+
+    if (!response.ok || result.success === false || result.ok === false) {
+      const message =
+        result.error ||
+        result.message ||
+        (response.status === 404
+          ? "Email verification service is not configured."
+          : "Unable to process the request. Please try again.");
+      throw new Error(message);
+    }
+
+    return result;
+  }
+
+  function emailMessage(message, type) {
+    const element = content.querySelector("#u9-email-message");
+    if (!element) return;
+
+    element.textContent = message || "";
+    element.className = "u9-email-message";
+    if (type) element.classList.add(type);
+  }
+
+  function renderEmailSubpage() {
+    subpage = "email";
+    setHeader("Email Verification", true);
+
+    const user = getCurrentUser() || cachedUser || {};
+    const email = String(user.email || "");
+
+    content.innerHTML = `
+      <section class="u9-email-verification" aria-label="Email Verification">
+        <div class="u9-email-card">
+          <div class="u9-email-intro">
+            <h2>Email Verification</h2>
+            <p>Verify your registered email address to secure your U9 account.</p>
+          </div>
+
+          <div class="u9-email-address-block">
+            <span class="u9-email-caption">Registered email</span>
+            <strong class="u9-email-address">${escapeHtml(email || "No email address found")}</strong>
+          </div>
+
+          <div class="u9-email-instructions">
+            Request a 6-digit verification code. The code will be sent to you by the U9 team.
+            Enter the code below after you receive it.
+          </div>
+
+          <button
+            type="button"
+            class="u9-email-request-button"
+            id="u9-email-request"
+            ${emailRequestBusy || !email ? "disabled" : ""}
+          >Request Verification Code</button>
+
+          <form class="u9-email-code-form" id="u9-email-code-form">
+            <label for="u9-email-code">6-digit verification code</label>
+            <input
+              id="u9-email-code"
+              name="code"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              minlength="6"
+              placeholder="Enter 6-digit code"
+              aria-label="6-digit verification code"
+              required
+            >
+            <button
+              type="submit"
+              class="u9-email-confirm-button"
+              id="u9-email-confirm"
+              ${emailVerifyBusy || !email ? "disabled" : ""}
+            >Confirm Verification</button>
+          </form>
+
+          <p id="u9-email-message" class="u9-email-message" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    `;
+
+    const requestButton = content.querySelector("#u9-email-request");
+    const verifyForm = content.querySelector("#u9-email-code-form");
+    const codeInput = content.querySelector("#u9-email-code");
+
+    if (codeInput) {
+      codeInput.addEventListener("input", function () {
+        this.value = this.value.replace(/\\D/g, "").slice(0, 6);
+      });
+    }
+
+    if (requestButton) {
+      requestButton.addEventListener("click", requestEmailCode);
+    }
+
+    if (verifyForm) {
+      verifyForm.addEventListener("submit", verifyEmailCode);
+    }
+  }
+
+  async function requestEmailCode() {
+    if (emailRequestBusy) return;
+
+    const button = content.querySelector("#u9-email-request");
+    emailRequestBusy = true;
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Requesting...";
+    }
+
+    emailMessage("Requesting your verification code...", "");
+
+    try {
+      await callEmailApi({ action: "request" });
+      emailMessage(
+        "Your code has been requested. Please wait for the U9 team to send it to your registered email address.",
+        "success"
+      );
+    } catch (error) {
+      console.error("U9 Email: Request code failed.", error);
+      emailMessage(error.message || "Unable to request a verification code.", "error");
+    } finally {
+      emailRequestBusy = false;
+      const currentButton = content.querySelector("#u9-email-request");
+      if (currentButton) {
+        currentButton.disabled = !((getCurrentUser() || cachedUser || {}).email);
+        currentButton.textContent = "Request Verification Code";
+      }
+    }
+  }
+
+  async function verifyEmailCode(event) {
+    event.preventDefault();
+    if (emailVerifyBusy) return;
+
+    const input = content.querySelector("#u9-email-code");
+    const code = input ? input.value.trim() : "";
+
+    if (!/^[0-9]{6}$/.test(code)) {
+      emailMessage("Please enter a valid 6-digit code.", "error");
+      if (input) input.focus();
+      return;
+    }
+
+    const button = content.querySelector("#u9-email-confirm");
+    emailVerifyBusy = true;
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Verifying...";
+    }
+
+    emailMessage("Checking your verification code...", "");
+
+    try {
+      await callEmailApi({
+        action: "verify",
+        code: code
+      });
+
+      emailMessage("Your email address has been verified successfully.", "success");
+
+      // Refresh the canonical user store so Security reflects public.user.email_verified.
+      if (window.U9User && typeof window.U9User.refresh === "function") {
+        const refreshedUser = await window.U9User.refresh();
+        if (refreshedUser) {
+          cachedUser = refreshedUser;
+        }
+      }
+
+      // Keep the successful result visible even if the profile refresh is temporarily unavailable.
+      cachedUser = Object.assign({}, cachedUser || getCurrentUser() || {}, {
+        email_verified: true
+      });
+
+      window.setTimeout(function () {
+        if (subpage === "email" && isSecurityPageVisible()) {
+          returnToSecurity();
+        }
+      }, 900);
+
+    } catch (error) {
+      console.error("U9 Email: Verify code failed.", error);
+      emailMessage(error.message || "The verification code is incorrect.", "error");
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    } finally {
+      emailVerifyBusy = false;
+      const currentButton = content.querySelector("#u9-email-confirm");
+      if (currentButton) {
+        currentButton.disabled = false;
+        currentButton.textContent = "Confirm Verification";
+      }
+    }
+  }
+
+  // -------------------------------------------------
+  // VERIFICATION PAGES
   // -------------------------------------------------
 
   function renderBlankSubpage(which) {
@@ -236,6 +477,8 @@
           typeof window.U9KycApplication.initialize === "function") {
         window.U9KycApplication.initialize();
       }
+    } else if (which === "email") {
+      renderEmailSubpage();
     } else {
       content.innerHTML = `
         <div
