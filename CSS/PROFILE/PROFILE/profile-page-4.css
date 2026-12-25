@@ -551,3 +551,131 @@
     border-radius: 12px;
   }
 }
+
+
+/* =================================================
+   SECURITY OVERVIEW CARDS + ACCOUNT CHANGE SUBPAGES
+================================================= */
+#U9-profile-page4 .u9-security-layout {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+}
+#U9-profile-page4 .u9-security-card {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(127,127,127,.2);
+  border-radius: 13px;
+  background: var(--U9-card-background, #fff);
+  box-sizing: border-box;
+}
+#U9-profile-page4 .u9-security-card-title {
+  margin: 0;
+  padding: 15px 14px 9px;
+  font-size: 14px;
+  font-weight: 700;
+  color: inherit;
+}
+#U9-profile-page4 .u9-security-card .u9-security-row {
+  min-height: 62px;
+}
+#U9-profile-page4 .u9-security-card .u9-security-row:first-of-type {
+  padding-top: 10px;
+}
+#U9-profile-page4 .u9-security-action-row {
+  width: 100%;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-top: 1px solid rgba(127,127,127,.2);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+#U9-profile-page4 .u9-security-action-row:active {
+  background: rgba(127,127,127,.08);
+}
+#U9-profile-page4 .u9-security-action-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#U9-profile-page4 .u9-security-action-copy strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+#U9-profile-page4 .u9-security-action-copy small {
+  color: #89919e;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#U9-profile-page4 .u9-security-chevron {
+  color: #9aa2ae;
+  font-size: 25px;
+  line-height: 1;
+}
+#U9-profile-page4 .u9-account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 20px;
+}
+#U9-profile-page4 .u9-account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+#U9-profile-page4 .u9-account-field input {
+  width: 100%;
+  min-height: 47px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid #d8dee8;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: #202938;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+}
+#U9-profile-page4 .u9-account-field input:focus {
+  border-color: #4385e8;
+  box-shadow: 0 0 0 3px rgba(67,133,232,.12);
+}
+#U9-profile-page4 .u9-account-hint {
+  margin: 0;
+  color: #778293;
+  font-size: 12px;
+  line-height: 1.6;
+}
+#U9-profile-page4 .u9-account-code-form {
+  padding-top: 18px;
+  border-top: 1px solid #edf0f4;
+}
+#U9-profile-page4 .u9-account-change-card .u9-email-intro p {
+  line-height: 1.65;
+}
+@media (max-width: 560px) {
+  #U9-profile-page4 .u9-security-card {
+    border-radius: 11px;
+  }
+  #U9-profile-page4 .u9-security-card-title {
+    padding: 13px 12px 8px;
+  }
+  #U9-profile-page4 .u9-security-action-row {
+    padding-inline: 12px;
+  }
+}
