@@ -638,8 +638,11 @@ async function switchPage3Tab(
   };
 
   /*
-   * Keep the old panel content visible during loading.
+   * Clear the previously selected tab immediately.
+   * The loading status is shown while the new tab data loads.
    */
+
+  panel.innerHTML = "";
 
   setPage3Status(
     loadingText[tabName],
