@@ -557,7 +557,9 @@
    SECURITY OVERVIEW CARDS + ACCOUNT CHANGE SUBPAGES
 ================================================= */
 #U9-profile-page4 .u9-security-layout {
-  width: 100%;
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
   display: flex;
   flex-direction: column;
   gap: 14px;
