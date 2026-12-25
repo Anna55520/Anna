@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/account-security-api",
+      "destination": "https://tvtakmswbzawaweytimx.supabase.co/functions/v1/account-security-api"
+    },
+    {
       "source": "/api/email-api",
       "destination": "https://tvtakmswbzawaweytimx.supabase.co/functions/v1/email-api"
     },
