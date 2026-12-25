@@ -132,6 +132,15 @@
       `;
     }
 
+    if (kind === "password") {
+      return `
+        <svg class="u9-security-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
     return `
       <svg
         class="u9-security-svg"
@@ -457,6 +466,245 @@
     }
   }
 
+
+  // -------------------------------------------------
+  // ACCOUNT SECURITY API (password + email change)
+  // -------------------------------------------------
+
+  const accountSecurityApiUrl = "/api/account-security-api";
+  let accountSecurityBusy = false;
+
+  async function callAccountSecurityApi(payload) {
+    const response = await fetch(accountSecurityApiUrl, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      credentials: "include",
+      cache: "no-store",
+      body: JSON.stringify(payload)
+    });
+
+    let result = {};
+    try { result = await response.json(); } catch (_) {}
+
+    if (!response.ok || result.success === false) {
+      throw new Error(
+        result.error || result.message ||
+        "Unable to process your request. Please try again."
+      );
+    }
+    return result;
+  }
+
+  function accountMessage(message, type) {
+    const el = content.querySelector("#u9-account-security-message");
+    if (!el) return;
+    el.textContent = message || "";
+    el.className = "u9-email-message";
+    if (type) el.classList.add(type);
+  }
+
+  function renderPasswordSubpage() {
+    subpage = "change-password";
+    setHeader("Change Login Password", true);
+    content.innerHTML = `
+      <section class="u9-email-verification" aria-label="Change Login Password">
+        <div class="u9-email-card u9-account-change-card">
+          <div class="u9-email-intro">
+            <h2>Change Login Password</h2>
+            <p>Enter your current password, then choose a new password for your U9 account.</p>
+          </div>
+          <form id="u9-change-password-form" class="u9-account-form">
+            <label class="u9-account-field">Current password
+              <input name="current_password" type="password" autocomplete="current-password" required>
+            </label>
+            <label class="u9-account-field">New password
+              <input name="new_password" type="password" autocomplete="new-password" minlength="8" required>
+            </label>
+            <label class="u9-account-field">Confirm new password
+              <input name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
+            </label>
+            <p class="u9-account-hint">Use at least 8 characters for your new password.</p>
+            <button class="u9-email-confirm-button" type="submit" id="u9-change-password-submit">Update Password</button>
+          </form>
+          <p id="u9-account-security-message" class="u9-email-message" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    `;
+
+    const form = content.querySelector("#u9-change-password-form");
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (accountSecurityBusy) return;
+      const fd = new FormData(form);
+      const currentPassword = String(fd.get("current_password") || "");
+      const newPassword = String(fd.get("new_password") || "");
+      const confirmPassword = String(fd.get("confirm_password") || "");
+
+      if (newPassword.length < 8) {
+        accountMessage("New password must contain at least 8 characters.", "error");
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        accountMessage("The new passwords do not match.", "error");
+        return;
+      }
+      if (currentPassword === newPassword) {
+        accountMessage("Your new password must be different from your current password.", "error");
+        return;
+      }
+
+      accountSecurityBusy = true;
+      const button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      button.textContent = "Updating...";
+      accountMessage("Updating your password...", "");
+      try {
+        await callAccountSecurityApi({
+          action: "change_password",
+          current_password: currentPassword,
+          new_password: newPassword
+        });
+        form.reset();
+        accountMessage("Your login password has been updated successfully.", "success");
+      } catch (error) {
+        accountMessage(error.message || "Unable to update password.", "error");
+      } finally {
+        accountSecurityBusy = false;
+        if (button) {
+          button.disabled = false;
+          button.textContent = "Update Password";
+        }
+      }
+    });
+  }
+
+  function renderChangeEmailSubpage() {
+    const user = getCurrentUser() || cachedUser || {};
+    if (user.email_verified !== true) {
+      subpage = "change-email";
+      setHeader("Change Email", true);
+      content.innerHTML = `
+        <section class="u9-email-verification" aria-label="Change Email">
+          <div class="u9-email-card u9-account-change-card">
+            <div class="u9-email-intro">
+              <h2>Verify Your Current Email First</h2>
+              <p>Your current email address must be verified before you can change it.</p>
+            </div>
+            <div class="u9-email-address-block">
+              <span class="u9-email-caption">Current email</span>
+              <strong class="u9-email-address">${escapeHtml(user.email || "No email address found")}</strong>
+            </div>
+            <button type="button" class="u9-email-confirm-button" id="u9-go-current-email-verification">Verify Current Email</button>
+          </div>
+        </section>
+      `;
+      content.querySelector("#u9-go-current-email-verification").addEventListener("click", function () {
+        renderEmailSubpage();
+      });
+      return;
+    }
+
+    subpage = "change-email";
+    setHeader("Change Email", true);
+    content.innerHTML = `
+      <section class="u9-email-verification" aria-label="Change Email">
+        <div class="u9-email-card u9-account-change-card">
+          <div class="u9-email-intro">
+            <h2>Change Email</h2>
+            <p>Your current email is verified. Enter the new email address and request a verification code.</p>
+          </div>
+          <div class="u9-email-address-block">
+            <span class="u9-email-caption">Current verified email</span>
+            <strong class="u9-email-address">${escapeHtml(user.email || "")}</strong>
+          </div>
+          <form id="u9-change-email-request-form" class="u9-account-form">
+            <label class="u9-account-field">New email address
+              <input name="new_email" type="email" autocomplete="email" maxlength="254" placeholder="Enter new email address" required>
+            </label>
+            <button type="submit" class="u9-email-request-button" id="u9-change-email-request">Request Verification Code</button>
+          </form>
+          <form id="u9-change-email-verify-form" class="u9-account-form u9-account-code-form">
+            <label class="u9-account-field">6-digit verification code
+              <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="Enter 6-digit code" required>
+            </label>
+            <button type="submit" class="u9-email-confirm-button" id="u9-change-email-confirm">Verify New Email &amp; Change</button>
+          </form>
+          <p class="u9-account-hint">The U9 team will provide the code. Your registered email will only change after the new address is verified.</p>
+          <p id="u9-account-security-message" class="u9-email-message" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    `;
+
+    const requestForm = content.querySelector("#u9-change-email-request-form");
+    const verifyForm = content.querySelector("#u9-change-email-verify-form");
+    const codeInput = verifyForm.querySelector('input[name="code"]');
+    codeInput.addEventListener("input", function () {
+      this.value = this.value.replace(/\D/g, "").slice(0, 6);
+    });
+
+    requestForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (accountSecurityBusy) return;
+      const newEmail = String(new FormData(requestForm).get("new_email") || "").trim().toLowerCase();
+      if (!newEmail) return;
+      accountSecurityBusy = true;
+      const button = requestForm.querySelector("button");
+      button.disabled = true;
+      button.textContent = "Requesting...";
+      accountMessage("Requesting a verification code...", "");
+      try {
+        await callAccountSecurityApi({ action: "request_email_change", new_email: newEmail });
+        accountMessage("Code requested. Please obtain the code from the U9 team and enter it below.", "success");
+      } catch (error) {
+        accountMessage(error.message || "Unable to request email change.", "error");
+      } finally {
+        accountSecurityBusy = false;
+        button.disabled = false;
+        button.textContent = "Request Verification Code";
+      }
+    });
+
+    verifyForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (accountSecurityBusy) return;
+      const code = String(new FormData(verifyForm).get("code") || "").trim();
+      if (!/^[0-9]{6}$/.test(code)) {
+        accountMessage("Please enter a valid 6-digit code.", "error");
+        return;
+      }
+      accountSecurityBusy = true;
+      const button = verifyForm.querySelector("button");
+      button.disabled = true;
+      button.textContent = "Verifying...";
+      accountMessage("Verifying your new email address...", "");
+      try {
+        await callAccountSecurityApi({ action: "verify_email_change", code: code });
+        accountMessage("Your email address has been changed successfully.", "success");
+        if (window.U9User && typeof window.U9User.refresh === "function") {
+          const refreshed = await window.U9User.refresh();
+          if (refreshed) cachedUser = refreshed;
+        }
+        cachedUser = Object.assign({}, cachedUser || getCurrentUser() || {}, {
+          email_verified: true
+        });
+        window.setTimeout(function () {
+          if (subpage === "change-email" && isSecurityPageVisible()) returnToSecurity();
+        }, 1000);
+      } catch (error) {
+        accountMessage(error.message || "The verification code is incorrect.", "error");
+        codeInput.focus();
+        codeInput.select();
+      } finally {
+        accountSecurityBusy = false;
+        const currentButton = content.querySelector("#u9-change-email-confirm");
+        if (currentButton) {
+          currentButton.disabled = false;
+          currentButton.textContent = "Verify New Email & Change";
+        }
+      }
+    });
+  }
+
   // -------------------------------------------------
   // VERIFICATION PAGES
   // -------------------------------------------------
@@ -464,10 +712,13 @@
   function renderBlankSubpage(which) {
     subpage = which;
 
-    const title =
-      which === "kyc"
-        ? "KYC Verification"
-        : "Email Verification";
+    const titles = {
+      kyc: "KYC Verification",
+      email: "Email Verification",
+      "change-password": "Change Login Password",
+      "change-email": "Change Email"
+    };
+    const title = titles[which] || "Security";
 
     setHeader(title, true);
 
@@ -479,6 +730,10 @@
       }
     } else if (which === "email") {
       renderEmailSubpage();
+    } else if (which === "change-password") {
+      renderPasswordSubpage();
+    } else if (which === "change-email") {
+      renderChangeEmailSubpage();
     } else {
       content.innerHTML = `
         <div
@@ -549,12 +804,34 @@
     const email = user.email || "";
 
     content.innerHTML = `
-      <div class="u9-security-list">
+      <div class="u9-security-layout">
+        <section class="u9-security-card" aria-label="Verification">
+          <h2 class="u9-security-card-title">Verification</h2>
+          <div class="u9-security-list">
+            ${kycRowMarkup(kycVerified)}
+            ${emailRowMarkup(email, emailVerified)}
+          </div>
+        </section>
 
-        ${kycRowMarkup(kycVerified)}
-
-        ${emailRowMarkup(email, emailVerified)}
-
+        <section class="u9-security-card" aria-label="Account Changes">
+          <h2 class="u9-security-card-title">Account Changes</h2>
+          <button type="button" class="u9-security-action-row" data-security-action="change-password">
+            ${svgIcon("password")}
+            <span class="u9-security-action-copy">
+              <strong>Change Login Password</strong>
+              <small>Update your account password</small>
+            </span>
+            <span class="u9-security-chevron" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="u9-security-action-row" data-security-action="change-email">
+            ${svgIcon("email")}
+            <span class="u9-security-action-copy">
+              <strong>Change Email</strong>
+              <small>Change your registered email address</small>
+            </span>
+            <span class="u9-security-chevron" aria-hidden="true">›</span>
+          </button>
+        </section>
       </div>
     `;
 
@@ -570,6 +847,12 @@
         renderBlankSubpage(
           target === "kyc" ? "kyc" : "email"
         );
+      });
+    });
+
+    content.querySelectorAll("[data-security-action]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        renderBlankSubpage(button.getAttribute("data-security-action"));
       });
     });
   }
