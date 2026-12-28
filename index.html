@@ -2357,11 +2357,51 @@ content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable
         <div id="U9-profile-page5">
 
           <div id="U9-profile-page5-content">
-
-            <!-- Page 5 content remains independent of KYC. -->
-
+            <div class="u9-settings-page" id="u9-settings-root">
+              <div class="u9-settings-home" id="u9-settings-home">
+                <section class="u9-settings-group" aria-label="Preferences">
+                  <h2 class="u9-settings-group-title">Preferences</h2>
+                  <button class="u9-settings-row" type="button" data-settings-view="language">
+                    <span class="u9-settings-row-icon" aria-hidden="true">文</span>
+                    <span class="u9-settings-row-copy"><span class="u9-settings-row-title">Language</span><span class="u9-settings-row-description">Choose your display language</span></span>
+                    <span class="u9-settings-row-value" id="u9-settings-language-summary">English</span><span class="u9-settings-chevron" aria-hidden="true">›</span>
+                  </button>
+                  <button class="u9-settings-row" type="button" data-settings-view="appearance">
+                    <span class="u9-settings-row-icon" aria-hidden="true">◐</span>
+                    <span class="u9-settings-row-copy"><span class="u9-settings-row-title">Appearance</span><span class="u9-settings-row-description">Light or dark theme</span></span>
+                    <span class="u9-settings-row-value" id="u9-settings-theme-summary">System</span><span class="u9-settings-chevron" aria-hidden="true">›</span>
+                  </button>
+                  <button class="u9-settings-row" type="button" data-settings-view="notifications">
+                    <span class="u9-settings-row-icon" aria-hidden="true">♧</span>
+                    <span class="u9-settings-row-copy"><span class="u9-settings-row-title">Notifications</span><span class="u9-settings-row-description">Manage your notification preferences</span></span><span class="u9-settings-chevron" aria-hidden="true">›</span>
+                  </button>
+                </section>
+                <section class="u9-settings-group" aria-label="Account">
+                  <h2 class="u9-settings-group-title">Account</h2>
+                  <button class="u9-settings-row" type="button" data-settings-view="privacy">
+                    <span class="u9-settings-row-icon" aria-hidden="true">◇</span>
+                    <span class="u9-settings-row-copy"><span class="u9-settings-row-title">Privacy</span><span class="u9-settings-row-description">Control profile visibility</span></span><span class="u9-settings-chevron" aria-hidden="true">›</span>
+                  </button>
+                  <button class="u9-settings-row" type="button" data-settings-view="sessions">
+                    <span class="u9-settings-row-icon" aria-hidden="true">▣</span>
+                    <span class="u9-settings-row-copy"><span class="u9-settings-row-title">Devices &amp; Sessions</span><span class="u9-settings-row-description">Review this device and sign-in information</span></span><span class="u9-settings-chevron" aria-hidden="true">›</span>
+                  </button>
+                </section>
+                <section class="u9-settings-group" aria-label="Information">
+                  <h2 class="u9-settings-group-title">Information</h2>
+                  <button class="u9-settings-row" type="button" data-settings-view="about">
+                    <span class="u9-settings-row-icon" aria-hidden="true">ⓘ</span>
+                    <span class="u9-settings-row-copy"><span class="u9-settings-row-title">About U9</span><span class="u9-settings-row-description">Version and information about U9</span></span><span class="u9-settings-chevron" aria-hidden="true">›</span>
+                  </button>
+                </section>
+              </div>
+              <section class="u9-settings-detail" id="u9-settings-detail" hidden>
+                <div class="u9-settings-detail-heading"><button class="u9-settings-back" id="u9-settings-back" type="button" aria-label="Back to Settings">←</button><h2 id="u9-settings-detail-title">Settings</h2></div>
+                <div id="u9-settings-detail-content"></div>
+              </section>
+              <p class="u9-settings-feedback" id="u9-settings-feedback" role="status" aria-live="polite"></p>
+            </div>
           </div>
-
         </div>
 
         <!-- =================================
@@ -3838,6 +3878,8 @@ content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable
   <script src="JS/PROFILE/PROFILE/profile-page-3.js"></script>
 
   <script src="JS/PROFILE/PROFILE/profile-page-4.js"></script>
+
+  <script src="JS/PROFILE/PROFILE/profile-page-5.js"></script>
 
   <script src="JS/PROFILE/PROFILE/profile-kyc.js"></script>
 
