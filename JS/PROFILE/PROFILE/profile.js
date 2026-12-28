@@ -77,7 +77,7 @@ const u9ProfilePageTitles = {
   2: "Withdrawal",
   3: "buttonpage3",
   4: "buttonpage4",
-  5: "buttonpage5"
+  5: "Settings"
 };
 
 
