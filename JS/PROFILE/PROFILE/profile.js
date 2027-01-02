@@ -593,7 +593,7 @@ function u9ProfileSetHeader(page) {
   ========================= */
 
   if (page === "main") {
-    pageTitle = u9ProfileMainTitle;
+    pageTitle = window.U9Language ? window.U9Language.t("profile") : u9ProfileMainTitle;
 
     rightIcon = u9ProfileHeaderIcons.main;
 
@@ -619,7 +619,9 @@ function u9ProfileSetHeader(page) {
       String(page).replace("page", "")
     );
 
-    pageTitle = u9ProfilePageTitles[pageNumber];
+    pageTitle = (window.U9Language && pageNumber === 5)
+      ? window.U9Language.t("settings")
+      : u9ProfilePageTitles[pageNumber];
 
     rightIcon = u9ProfileHeaderIcons[pageNumber];
 
